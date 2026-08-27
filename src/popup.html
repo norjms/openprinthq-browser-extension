@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OpenPrintHQ</title>
+  <link rel="stylesheet" href="options.css" />
+  <style>
+    body { width: 360px; }
+    main { padding: 1rem; }
+    .item { border-bottom: 1px solid var(--border); padding: 0.5rem 0; font-size: 0.88rem; }
+    .item:last-child { border-bottom: 0; }
+    .item .n { font-weight: 600; overflow-wrap: anywhere; }
+    .actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+    .actions button { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>Capture queue</h2>
+    <div id="list"></div>
+    <p class="row"><button id="options">Settings</button></p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

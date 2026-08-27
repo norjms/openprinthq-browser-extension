@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OpenPrintHQ Download Capture</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main>
+    <h1>OpenPrintHQ Download Capture</h1>
+
+    <section class="card">
+      <h2>Your instance</h2>
+      <p class="muted">
+        The address you sign in to, and an access key from
+        Settings, Integrations, Browser extension.
+      </p>
+      <label>Instance URL
+        <input id="instanceUrl" type="url" placeholder="https://your-instance.example" />
+      </label>
+      <label>Access key
+        <input id="accessKey" type="password" placeholder="ophqx_..." autocomplete="off" />
+      </label>
+      <div class="row">
+        <button id="test" class="primary">Save and test</button>
+        <span id="testResult" class="result"></span>
+      </div>
+    </section>
+
+    <section class="card" id="fileAccessCard" hidden>
+      <h2>One setting to turn on</h2>
+      <p>
+        Capture reads the finished download from disk, so the extension needs
+        file access. Open <code>chrome://extensions</code>, find this extension,
+        choose Details, and turn on <strong>Allow access to file URLs</strong>.
+      </p>
+      <p class="muted">
+        Without it, downloads are left alone and nothing is uploaded.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Sites to capture from</h2>
+      <p class="muted">
+        Nothing is captured until you turn a site on. Downloads from every other
+        site are ignored entirely.
+      </p>
+      <div id="catalog" class="sites"></div>
+
+      <h3>Add another site</h3>
+      <div class="row">
+        <input id="customLabel" type="text" placeholder="Name" />
+        <input id="customPattern" type="text" placeholder="*://*.example.com/*" />
+        <button id="addCustom">Add</button>
+      </div>
+      <p id="customError" class="err"></p>
+    </section>
+
+    <section class="card">
+      <h2>What gets captured</h2>
+      <label>File types
+        <input id="extensions" type="text" />
+      </label>
+      <p class="muted">Comma separated. A file that is not one of these is left alone.</p>
+      <label>Largest file
+        <input id="maxSizeMb" type="number" min="1" max="2048" /> MB
+      </label>
+      <label class="check">
+        <input id="keepLocalCopy" type="checkbox" />
+        Keep the browser's copy after uploading
+      </label>
+      <label class="check">
+        <input id="notify" type="checkbox" />
+        Show a notification for each capture
+      </label>
+    </section>
+
+    <p id="saved" class="saved"></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
