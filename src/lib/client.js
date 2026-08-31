@@ -80,6 +80,26 @@ export async function presign(instanceUrl, key, objectKey, method = 'PUT') {
   return await res.json();
 }
 
+/**
+ * Attach creator, licence and source to the model this capture became.
+ *
+ * Never fatal. The file is already stored by the time this runs, and losing
+ * the provenance is worth strictly less than losing the model, so a failure
+ * here is reported and swallowed rather than retried into a loop.
+ */
+export async function attachMetadata(instanceUrl, key, body) {
+  try {
+    const res = await call(instanceUrl, key, '/api/pub/v1/ingest/metadata', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function rescan(instanceUrl, key) {
   const res = await call(instanceUrl, key, '/api/pub/v1/storage/rescan', { method: 'POST' });
   return await res.json().catch(() => ({}));

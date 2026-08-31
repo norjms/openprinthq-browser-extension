@@ -23,6 +23,7 @@
 import { loadConfig } from './lib/config.js';
 import { decide } from './lib/match.js';
 import { toFileUrl, objectKey, safeName } from './lib/paths.js';
+import { extractProvenance, metadataBody } from './lib/provenance.js';
 import * as api from './lib/client.js';
 import * as q from './lib/queue.js';
 
@@ -39,6 +40,37 @@ async function refreshActiveTab() {
     if (tab?.url) lastActiveUrl = tab.url;
   } catch { /* no tab, leave the previous value */ }
 }
+/**
+ * Ask the active tab what it publishes about itself.
+ *
+ * Injected on demand rather than run as a persistent content script: a content
+ * script on every model site is a permanent presence on pages the user is
+ * browsing, for a value that is needed for a fraction of a second, once per
+ * download. Any failure returns nothing, which is the correct answer.
+ */
+async function readProvenance() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab?.id || !/^https?:/.test(tab.url || '')) return null;
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      // The extractor is passed as a string and rebuilt in the page, because
+      // executeScript cannot reach this worker's imports.
+      func: (src, url) => {
+        const fn = new Function('return ' + src)();
+        return fn(document, url);
+      },
+      args: [extractProvenance.toString(), tab.url]
+    });
+    const p = res?.result;
+    return p && Object.keys(p).length ? p : null;
+  } catch {
+    // No host permission for this site, a restricted page, or the tab went
+    // away. None of it is worth failing a capture over.
+    return null;
+  }
+}
+
 chrome.tabs.onActivated.addListener(refreshActiveTab);
 chrome.tabs.onUpdated.addListener((_id, info, tab) => {
   if (info.status === 'complete' && tab.active && tab.url) lastActiveUrl = tab.url;
@@ -63,7 +95,11 @@ chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
         rule: verdict.rule.id,
         folder: verdict.rule.folder || 'Downloads',
         name,
-        sourceUrl: item.finalUrl || item.url || null
+        sourceUrl: item.finalUrl || item.url || null,
+        // Read the listing page NOW. This is the only moment the creator and
+        // licence are reachable: the tab may be closed or navigated away long
+        // before the download finishes and the queue drains.
+        provenance: await readProvenance()
       });
       // One folder for everything captured, so it is unambiguous which files
       // the extension touched and cleanup can never reach anything else.
@@ -156,6 +192,16 @@ async function attempt(item, cfg) {
       // object exists. Without this the file lands correctly and stays
       // invisible until something else triggers a scan.
       await api.rescan(cfg.instanceUrl, cfg.accessKey).catch(() => {});
+
+      // Creator, licence and source, attached AFTER the file is safely stored.
+      // Ordering matters: this waits on a scan finding the new model, and doing
+      // it before the upload would risk the provenance arriving for a model
+      // that never appears. Failure is swallowed on purpose, because losing the
+      // attribution is worth strictly less than losing the model.
+      if (item.provenance || item.sourceUrl) {
+        const body = metadataBody(key, item.sourceUrl, item.provenance);
+        if (body) await api.attachMetadata(cfg.instanceUrl, cfg.accessKey, body);
+      }
     } else {
       await api.uploadViaPrintHost(cfg.instanceUrl, cfg.accessKey, blob, item.name);
     }
