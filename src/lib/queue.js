@@ -9,6 +9,10 @@
 // The local file is never deleted until the server has confirmed the upload.
 // That is the point of capturing from disk rather than re-fetching the URL: the
 // bytes stay recoverable until the transfer is durable.
+//
+// On Firefox there is no readable local file, so an item there carries only
+// metadata and the bytes live in memory alongside it. That is a real difference
+// in durability, not a detail: see background.firefox.js.
 
 const KEY = 'uploadQueue';
 
@@ -34,24 +38,29 @@ export async function writeQueue(items, storage = chrome.storage.local) {
 
 export async function enqueue(item, storage = chrome.storage.local) {
   const q = await readQueue(storage);
-  // Downloads can fire onChanged more than once for the same id. Without this,
-  // a single file is uploaded twice under two dated keys.
-  if (q.some((x) => x.downloadId === item.downloadId)) return q;
+  // Downloads can fire onChanged more than once for the same id, and a filtered
+  // response can stop twice on a redirect. Without this, a single file is
+  // uploaded twice under two dated keys.
+  //
+  // `id` is a string on both engines: Chrome's numeric download id stringified,
+  // Firefox's requestId as given. Keeping one key means the queue, the popup
+  // and the retry path do not have to know which engine produced an item.
+  if (q.some((x) => x.id === item.id)) return q;
   q.push({ ...item, attempts: 0, nextAttemptAt: Date.now(), status: 'pending', error: null });
   await writeQueue(q, storage);
   return q;
 }
 
-export async function update(downloadId, patch, storage = chrome.storage.local) {
+export async function update(id, patch, storage = chrome.storage.local) {
   const q = await readQueue(storage);
-  const next = q.map((x) => (x.downloadId === downloadId ? { ...x, ...patch } : x));
+  const next = q.map((x) => (x.id === id ? { ...x, ...patch } : x));
   await writeQueue(next, storage);
   return next;
 }
 
-export async function remove(downloadId, storage = chrome.storage.local) {
+export async function remove(id, storage = chrome.storage.local) {
   const q = await readQueue(storage);
-  const next = q.filter((x) => x.downloadId !== downloadId);
+  const next = q.filter((x) => x.id !== id);
   await writeQueue(next, storage);
   return next;
 }

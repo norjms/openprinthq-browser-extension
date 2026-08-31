@@ -121,3 +121,36 @@ export function decide(item, rules, tabUrl) {
   }
   return { capture: false, reason: 'no rule matched' };
 }
+
+/**
+ * The host permissions a rule needs, as patterns the browser will accept.
+ *
+ * A rule pattern and a permission pattern look alike and are not the same
+ * thing. A wildcard-scheme matcher is fine for deciding what to capture, but a
+ * permission request has to sit inside what the manifest declared as optional,
+ * and this extension declares the https and http wildcards as two separate
+ * entries. Firefox is stricter than Chrome about that, so a wildcard scheme is
+ * expanded here into the two real ones rather than handed over as a wildcard
+ * and hoped about.
+ *
+ * (No match patterns are written out in this comment. A literal one ends in the
+ * two characters that close a block comment, which silently truncates it and
+ * leaves the file a syntax error.)
+ *
+ * Anything that is not http or https is dropped. A permission cannot be granted
+ * for it, and asking turns the whole request into a rejection that takes the
+ * valid patterns down with it.
+ */
+export function permissionPatterns(patterns) {
+  const out = [];
+  for (const p of patterns || []) {
+    const m = /^(\*|https?):\/\/(.+)$/.exec(String(p || '').trim());
+    if (!m) continue;
+    const hosts = m[1] === '*' ? ['https', 'http'] : [m[1]];
+    for (const scheme of hosts) {
+      const full = scheme + '://' + m[2];
+      if (!out.includes(full)) out.push(full);
+    }
+  }
+  return out;
+}

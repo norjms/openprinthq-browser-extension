@@ -80,3 +80,22 @@ export function normaliseInstanceUrl(input) {
   if (!/^https?:$/.test(u.protocol)) throw new Error('instance URL must be http or https');
   return u.origin;
 }
+
+/**
+ * The host permission pattern covering a URL's origin.
+ *
+ * This exists for the presigned PUT. The store's bucket policy allows exactly
+ * one browser origin, the web app's, and an extension can never be that origin,
+ * so the upload is refused at the preflight. Adding chrome-extension://<id> to
+ * the bucket is not the fix either: the id changes with every unpacked reload,
+ * so the policy would pin itself to one install and quietly rot.
+ *
+ * Chrome exempts an extension's own fetch from CORS entirely once the origin is
+ * in host permissions, which removes the preflight rather than trying to
+ * satisfy it. That is the route, and this builds the pattern to ask for.
+ */
+export function originPattern(url) {
+  const u = new URL(String(url || ''));
+  if (!/^https?:$/.test(u.protocol)) throw new Error('originPattern: not an http or https URL');
+  return u.origin + '/*';
+}

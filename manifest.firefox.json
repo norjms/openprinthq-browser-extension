@@ -3,24 +3,21 @@
   "name": "OpenPrintHQ Download Capture",
   "version": "0.1.0",
   "description": "Send model downloads from the sites you choose straight into your OpenPrintHQ Files tab.",
-  "minimum_chrome_version": "116",
   "background": {
-    "service_worker": "src/background.js",
     "scripts": [
-      "src/background.js"
+      "src/background.firefox.js"
     ],
     "type": "module"
   },
   "permissions": [
-    "downloads",
+    "webRequest",
+    "webRequestBlocking",
+    "webRequestFilterResponse",
     "storage",
     "alarms",
     "notifications",
     "tabs",
     "scripting"
-  ],
-  "host_permissions": [
-    "file:///*"
   ],
   "optional_host_permissions": [
     "https://*/*",

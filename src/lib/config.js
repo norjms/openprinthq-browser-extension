@@ -75,6 +75,9 @@ export const DEFAULT_EXTENSIONS =
 export const DEFAULTS = {
   instanceUrl: '',
   accessKey: '',
+  // Learned from the first presigned URL, and kept only so the options page can
+  // say which host it is asking for access to without minting another one.
+  storeOrigin: '',
   // Rules the user has actually turned on. Empty on install, by design.
   rules: [],
   // Keep the browser's own copy after a successful upload. Off means the

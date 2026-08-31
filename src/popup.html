@@ -12,11 +12,16 @@
     .item .n { font-weight: 600; overflow-wrap: anywhere; }
     .actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
     .actions button { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+    .head { font-size: 0.82rem; margin-bottom: 0.6rem; }
+    .head > div { margin-bottom: 0.15rem; overflow-wrap: anywhere; }
+    .head details { margin-top: 0.35rem; }
+    .head summary { cursor: pointer; }
   </style>
 </head>
 <body>
   <main>
     <h2>Capture queue</h2>
+    <div id="head" class="head"></div>
     <div id="list"></div>
     <p class="row"><button id="options">Settings</button></p>
   </main>

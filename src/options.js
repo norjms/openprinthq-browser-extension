@@ -2,8 +2,8 @@
 // Copyright (c) 2026 James Norman. All rights reserved.
 
 import { CATALOG, DEFAULT_EXTENSIONS, loadConfig, saveConfig, newRuleFromCatalog } from './lib/config.js';
-import { normaliseInstanceUrl } from './lib/paths.js';
-import { patternToRegExp } from './lib/match.js';
+import { normaliseInstanceUrl, originPattern } from './lib/paths.js';
+import { patternToRegExp, permissionPatterns } from './lib/match.js';
 import * as api from './lib/client.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,10 +58,79 @@ async function testConnection() {
     const r = await api.testConnection(origin, key);
     $('testResult').textContent = 'Connected. Files go in via ' + r.path + '.';
     $('testResult').className = 'result ok';
+    // The control-plane being reachable says nothing about the store, which is
+    // a different origin and the one that actually receives the file.
+    if (r.path === 'object storage') await checkStoreAccess(origin, key);
   } catch (e) {
     $('testResult').textContent = e.message;
     $('testResult').className = 'result err';
   }
+}
+
+// ---- storage access -----------------------------------------------------
+//
+// The bytes go straight to the object store, not through the control-plane, so
+// the store is a second origin the extension has to be allowed to reach. It is
+// not knowable in advance: the deployment decides it, and the extension only
+// learns it from a presigned URL.
+//
+// Asking for it needs its own click. chrome.permissions.request must run inside
+// a user gesture, and the gesture from Save and test is spent by the time the
+// presign round trip comes back, so the button below is offered instead of
+// being called directly.
+
+const PROBE_KEY = '.ophq-permission-probe';
+
+/** Learn the store origin by minting a URL that is never used, then report. */
+async function checkStoreAccess(origin, key) {
+  clearStoreAccess();
+  let pattern;
+  try {
+    const signed = await api.presign(origin, key, PROBE_KEY);
+    pattern = originPattern(signed.url);
+  } catch {
+    return; // Nothing useful to say. The upload path will report its own errors.
+  }
+  await persist({ storeOrigin: pattern.slice(0, -2) });
+  let granted = false;
+  try {
+    granted = await chrome.permissions.contains({ origins: [pattern] });
+  } catch { /* treat as not granted and let the user decide */ }
+  if (granted) {
+    $('testResult').textContent += ' Storage access is granted.';
+    return;
+  }
+  offerStoreAccess(pattern);
+}
+
+function clearStoreAccess() {
+  $('storeAccess')?.remove();
+}
+
+function offerStoreAccess(pattern) {
+  const host = pattern.slice(0, -2);
+  const wrap = document.createElement('div');
+  wrap.id = 'storeAccess';
+  wrap.className = 'result err';
+
+  const msg = document.createElement('div');
+  msg.textContent = 'Uploads go to ' + host + ', which this extension cannot reach yet.';
+
+  const btn = document.createElement('button');
+  btn.textContent = 'Grant access to ' + new URL(host).host;
+  btn.addEventListener('click', async () => {
+    const ok = await chrome.permissions.request({ origins: [pattern] }).catch(() => false);
+    if (ok) {
+      wrap.className = 'result ok';
+      wrap.replaceChildren(document.createTextNode('Storage access granted. Any waiting upload can be retried from the toolbar popup.'));
+      chrome.runtime.sendMessage({ type: 'drain' }).catch(() => {});
+    } else {
+      msg.textContent = 'Access to ' + host + ' was declined. Uploads will keep failing until it is granted.';
+    }
+  });
+
+  wrap.append(msg, btn);
+  $('testResult').after(wrap);
 }
 
 // ---- sites --------------------------------------------------------------
@@ -70,7 +139,36 @@ function ruleFor(id) {
   return cfg.rules.find((r) => r.id === id) || null;
 }
 
-async function toggleSite(entry, on) {
+/**
+ * Ask for access to a site, from the click that turned it on.
+ *
+ * Called with no await before it, because permissions.request needs a live user
+ * gesture and the first await spends it. permissions.contains is deliberately
+ * NOT checked first for that reason: request resolves true straight away when
+ * the permission is already held, with no prompt, so the check would cost the
+ * gesture and buy nothing.
+ */
+function requestSiteAccess(entry) {
+  const origins = permissionPatterns([...(entry.sitePatterns || []), ...(entry.assetPatterns || [])]);
+  if (!origins.length) return Promise.resolve(true);
+  return chrome.permissions.request({ origins }).catch(() => false);
+}
+
+async function toggleSite(entry, on, checkbox) {
+  if (on) {
+    // Without this the Firefox build sees nothing at all: webRequest events are
+    // never delivered for a host the extension has no permission for. The rule
+    // is correct, the site is enabled, and no event ever fires.
+    const granted = await requestSiteAccess(entry);
+    if (!granted) {
+      if (checkbox) checkbox.checked = false;
+      $('customError').textContent =
+        'Access to ' + entry.label + ' was declined, so it has not been turned on. ' +
+        'Nothing can be captured from a site this extension cannot see.';
+      return;
+    }
+    $('customError').textContent = '';
+  }
   let rules = cfg.rules.filter((r) => r.id !== entry.id);
   if (on) {
     const rule = newRuleFromCatalog(entry);
@@ -99,7 +197,7 @@ function renderSites() {
     cb.checked = on;
     cb.addEventListener('change', () => {
       if (isCustom && !cb.checked) removeCustom(entry.id);
-      else toggleSite(entry, cb.checked);
+      else toggleSite(entry, cb.checked, cb);
     });
 
     const name = document.createElement('span');
@@ -111,7 +209,32 @@ function renderSites() {
 
     row.append(cb, name, pat);
     box.append(row);
+
+    // A rule turned on before this extension started asking for site access is
+    // enabled and blind. It has to be offered a way back without being switched
+    // off and on again, which would look like a fix for something else.
+    if (on) markIfUnpermitted(entry, box);
   }
+}
+
+async function markIfUnpermitted(entry, box) {
+  const origins = permissionPatterns([...(entry.sitePatterns || []), ...(entry.assetPatterns || [])]);
+  if (!origins.length) return;
+  let have = true;
+  try { have = await chrome.permissions.contains({ origins }); } catch { return; }
+  if (have) return;
+
+  const warn = document.createElement('div');
+  warn.className = 'result err';
+  warn.textContent = entry.label + ' is on, but this extension has no access to it, so nothing there can be captured. ';
+  const btn = document.createElement('button');
+  btn.textContent = 'Grant access to ' + entry.label;
+  btn.addEventListener('click', async () => {
+    const ok = await chrome.permissions.request({ origins }).catch(() => false);
+    if (ok) { warn.className = 'result ok'; warn.replaceChildren(document.createTextNode(entry.label + ' access granted.')); }
+  });
+  warn.append(btn);
+  box.append(warn);
 }
 
 async function removeCustom(id) {
@@ -176,9 +299,27 @@ async function init() {
   $('keepLocalCopy').checked = !!cfg.keepLocalCopy;
   $('notify').checked = !!cfg.notify;
 
-  if (chrome.extension.isAllowedFileSchemeAccess) {
+  // Chrome only. Firefox has no such toggle, and the card used to be shown
+  // there anyway, telling the user to enable a setting that does not exist on
+  // their browser to fix a capture path that was never going to run on it.
+  if (chrome.extension?.isAllowedFileSchemeAccess) {
     const allowed = await chrome.extension.isAllowedFileSchemeAccess();
     $('fileAccessCard').hidden = allowed;
+  } else {
+    $('fileAccessCard').hidden = true;
+  }
+
+  // The browser's own copy is never touched on the Firefox path: the response
+  // is filtered in flight, not read back off disk, so there is nothing for this
+  // extension to delete and the setting would be a lie.
+  if (!globalThis.chrome?.downloads) {
+    $('keepLocalCopy').checked = true;
+    $('keepLocalCopy').disabled = true;
+    $('keepLocalCopy').closest('label, .row, p')?.append(
+      Object.assign(document.createElement('span'), {
+        className: 'muted',
+        textContent: ' Your download is always kept on this browser.'
+      }));
   }
 
   renderSites();
