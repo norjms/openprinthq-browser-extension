@@ -67,8 +67,13 @@ const captured = new Map();
 // declining to attach cannot be undone and loses the capture outright.
 let patternCache = null;
 
+// Read synchronously from the filter callbacks, which cannot await a config
+// load. Only ever used to decide whether to write a diagnostic line.
+let debugOn = false;
+
 async function refreshPatterns() {
   const cfg = await loadConfig();
+  debugOn = !!cfg.debugLog;
   const res = [];
   for (const rule of cfg.rules || []) {
     if (!rule?.enabled) continue;
@@ -80,8 +85,13 @@ async function refreshPatterns() {
 }
 refreshPatterns();
 ext.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.rules) refreshPatterns();
+  if (area === 'local' && (changes.rules || changes.debugLog)) refreshPatterns();
 });
+
+function trace(what) {
+  if (!debugOn) return;
+  ingest.logDecision({ debug: true, name: 'stream', reason: what });
+}
 
 function couldMatch(details) {
   if (patternCache === null) return true;
@@ -106,9 +116,16 @@ ext.webRequest.onBeforeRequest.addListener((details) => {
     return {};
   }
   attach(filter, () => verdicts.get(details.requestId)?.decision || null, {
-    onCapture: (chunks, total) => { finish(details.requestId, chunks, total); },
+    onStart: () => trace('STARTED ' + details.requestId + ' ' + details.type),
+    onCapture: (chunks, total) => {
+      trace('STOPPED ' + details.requestId + ' ' + total + ' bytes');
+      finish(details.requestId, chunks, total);
+    },
     onAbandon: (reason) => { abandon(details.requestId, reason); },
-    onError: () => { verdicts.delete(details.requestId); }
+    onError: (e) => {
+      trace('ERRORED ' + details.requestId + ' ' + (e?.message || e || 'no detail'));
+      verdicts.delete(details.requestId);
+    }
   });
   return {};
 }, { urls: ['http://*/*', 'https://*/*'], types: TYPES }, ['blocking']);
@@ -288,8 +305,13 @@ async function finish(requestId, chunks, total) {
       provenance: await v.provenance,
       size: total
     });
+    trace('QUEUED ' + id + ' ' + v.name + ' ' + total + ' bytes');
     ingest.drain();
   } catch (e) {
+    // This used to reach the console only, where nobody was looking. A capture
+    // that decides, collects and then fails to hand off is indistinguishable
+    // from one that never collected, and they need different fixes.
+    trace('QUEUE FAILED ' + (e?.message || e));
     console.error('[openprinthq] could not queue a capture', e);
   }
 }

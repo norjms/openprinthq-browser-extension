@@ -68,6 +68,7 @@ export function attach(filter, resolve, hooks = {}) {
     }
     capturing = true;
     limit = Number(decision.limitBytes) || 0;
+    try { hooks.onStart?.(); } catch { /* reporting must not affect bytes */ }
   };
 
   filter.ondata = (event) => {
