@@ -46,11 +46,12 @@ export const CATALOG = [
     assetPatterns: []
   },
   {
-    // The id is a copy-paste leftover from when this entry was cloned. It is
-    // WRONG but load-bearing: saved rules are keyed by id, so renaming it would
-    // orphan the rule of anyone who has already enabled Fab365 and silently
-    // stop capturing for them. Fix it only alongside a migration.
-    id: 'thangs3d-printables-alt', label: 'Fab365',
+    // The id used to be thangs3d-printables-alt, a copy-paste leftover from when
+    // this entry was cloned. Renamed, with migrateRuleIds below carrying saved
+    // rules across: saved rules are keyed by id, so a bare rename would have
+    // orphaned the rule of anyone who had already enabled Fab365 and silently
+    // stopped capturing for them.
+    id: 'fab365', label: 'Fab365',
     sitePatterns: ['*://*.fab365.net/*'],
     assetPatterns: []
   },
@@ -97,9 +98,43 @@ export function newRuleFromCatalog(entry) {
   };
 }
 
+/**
+ * Ids that have been renamed, old to new.
+ *
+ * A rule is stored under the catalogue id it came from, so renaming an entry
+ * detaches whatever the user had already enabled. It does not error: capture
+ * simply stops, which is the worst way for this to fail. Entries stay here
+ * forever, because a browser profile that has not been opened in a year still
+ * holds the old id.
+ */
+const RENAMED_IDS = { 'thangs3d-printables-alt': 'fab365' };
+
+export function migrateRuleIds(rules) {
+  if (!Array.isArray(rules)) return { rules, changed: false };
+  let changed = false;
+  const out = [];
+  for (const r of rules) {
+    const to = RENAMED_IDS[r?.id];
+    if (!to) { out.push(r); continue; }
+    // If the user somehow has both, keep the one already under the new id and
+    // drop the stale duplicate rather than shadowing it.
+    if (rules.some((o) => o?.id === to) || out.some((o) => o?.id === to)) { changed = true; continue; }
+    out.push({ ...r, id: to });
+    changed = true;
+  }
+  return { rules: out, changed };
+}
+
 export async function loadConfig(storage = chrome.storage[AREA]) {
   const got = await storage.get(Object.keys(DEFAULTS));
-  return { ...DEFAULTS, ...got };
+  const cfg = { ...DEFAULTS, ...got };
+  const { rules, changed } = migrateRuleIds(cfg.rules);
+  if (changed) {
+    cfg.rules = rules;
+    // Write it back, so the migration runs once rather than on every read.
+    await storage.set({ rules });
+  }
+  return cfg;
 }
 
 export async function saveConfig(patch, storage = chrome.storage[AREA]) {

@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { patternToRegExp, matchesAny, extensionOf, nameFromDownload, decide } from '../src/lib/match.js';
+import { migrateRuleIds } from '../src/lib/config.js';
 
 const printables = {
   id: 'printables', label: 'Printables', enabled: true,
@@ -103,4 +104,33 @@ test('an oversized file is refused, but an unknown size is allowed through', () 
   // every download that starts before its length is known, which is most.
   const unknown = { ...big, fileSize: -1 };
   assert.equal(decide(unknown, [printables], null).capture, true);
+});
+
+// --- renamed catalogue ids -------------------------------------------------
+// A rule is stored under the catalogue id it came from, so renaming an entry
+// detaches whatever the user had enabled. It does not error, capture just
+// stops, which is why this is tested rather than assumed.
+test('migrateRuleIds carries a saved rule to the renamed id', () => {
+  const { rules, changed } = migrateRuleIds([{ id: 'thangs3d-printables-alt', enabled: true }]);
+  assert.equal(changed, true);
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0].id, 'fab365');
+  assert.equal(rules[0].enabled, true);
+});
+
+test('migrateRuleIds leaves unrelated rules alone', () => {
+  const input = [{ id: 'printables' }, { id: 'crealitycloud' }];
+  const { rules, changed } = migrateRuleIds(input);
+  assert.equal(changed, false);
+  assert.deepEqual(rules.map((r) => r.id), ['printables', 'crealitycloud']);
+});
+
+test('migrateRuleIds does not create a duplicate when both ids exist', () => {
+  const { rules } = migrateRuleIds([
+    { id: 'thangs3d-printables-alt', enabled: false },
+    { id: 'fab365', enabled: true }
+  ]);
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0].id, 'fab365');
+  assert.equal(rules[0].enabled, true);
 });
