@@ -46,8 +46,24 @@ export const CATALOG = [
     assetPatterns: []
   },
   {
+    // The id is a copy-paste leftover from when this entry was cloned. It is
+    // WRONG but load-bearing: saved rules are keyed by id, so renaming it would
+    // orphan the rule of anyone who has already enabled Fab365 and silently
+    // stop capturing for them. Fix it only alongside a migration.
     id: 'thangs3d-printables-alt', label: 'Fab365',
     sitePatterns: ['*://*.fab365.net/*'],
+    assetPatterns: []
+  },
+  {
+    id: 'crealitycloud', label: 'Creality Cloud',
+    // Both hosts are live and serve the same catalogue; a model page reached
+    // from the slicer or the app lands on the .com, the older links on the .cn.
+    sitePatterns: ['*://*.crealitycloud.com/*', '*://*.crealitycloud.cn/*'],
+    // Downloads come off object storage on an unrelated hostname, which is
+    // exactly the case the site-pattern fallback in match.js exists for. Left
+    // empty rather than guessed: a wrong asset pattern captures nothing and
+    // looks like the site is unsupported, while an over-broad one uploads
+    // whatever else that bucket serves.
     assetPatterns: []
   }
 ];
