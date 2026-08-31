@@ -139,9 +139,17 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
     const verdict = decide(item, cfg.rules, tabUrl);
 
     if (!verdict.capture) {
-      // Only worth logging when the site matched but something else did not.
-      // Every other request in the browser is noise.
-      if (verdict.rule) await ingest.logDecision({ name: item.filename, reason: verdict.reason });
+      // Log anything that came FROM a site we are watching, not only what
+      // matched one of its patterns. The distinction matters: a download served
+      // from a CDN host the rule does not name would otherwise be invisible,
+      // which is the failure this logging exists to make visible. The host is
+      // included so an unmatched asset host can be identified and added.
+      if (verdict.rule || startedOnWatchedSite(details, cfg)) {
+        await ingest.logDecision({
+          name: hostOf(details.url) + ' ' + (item.filename || '(unnamed)'),
+          reason: verdict.reason
+        });
+      }
       return {};
     }
 
@@ -181,6 +189,23 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
   }
   return {};
 }, { urls: ['http://*/*', 'https://*/*'], types: TYPES }, ['blocking', 'responseHeaders']);
+
+function hostOf(url) {
+  try { return new URL(url).host; } catch { return '(unknown host)'; }
+}
+
+/** True when the page that made this request is one of the enabled sites. */
+function startedOnWatchedSite(details, cfg) {
+  const from = details.documentUrl || details.originUrl;
+  if (!from) return false;
+  for (const rule of cfg.rules || []) {
+    if (!rule?.enabled) continue;
+    for (const p of rule.sitePatterns || []) {
+      try { if (patternToRegExp(p).test(from)) return true; } catch { /* skip */ }
+    }
+  }
+  return false;
+}
 
 /**
  * Ask the page that started this request what it publishes about itself.

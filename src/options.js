@@ -151,7 +151,33 @@ function ruleFor(id) {
 function requestSiteAccess(entry) {
   const origins = permissionPatterns([...(entry.sitePatterns || []), ...(entry.assetPatterns || [])]);
   if (!origins.length) return Promise.resolve(true);
-  return chrome.permissions.request({ origins }).catch(() => false);
+  return chrome.permissions.request({ origins: [...origins, ...extraOrigins()] }).catch(() => false);
+}
+
+/**
+ * The Firefox path needs to see the host the file actually comes from.
+ *
+ * Chrome watches the downloads API, which reports a download whatever host
+ * served it, so narrow per-site permission is enough there. Firefox capture is
+ * webRequest, and webRequest events are only delivered for hosts this extension
+ * holds permission for. Every one of these sites hands out a signed URL on a
+ * CDN or object store whose hostname is not knowable in advance and changes
+ * between files, so a per-site permission covers the pages and misses the one
+ * request that matters. The symptom is exact: the extension watches the site
+ * chattering away and never sees the download at all.
+ *
+ * Broad access is genuinely what this design costs, so it is asked for plainly
+ * rather than smuggled into the install prompt. It buys visibility, not
+ * behaviour: nothing is captured that a rule does not match, and a response
+ * that does not match is disconnected before a byte of it is buffered.
+ */
+function extraOrigins() {
+  return needsBroadAccess() ? ['https://*/*', 'http://*/*'] : [];
+}
+
+/** Chrome has the downloads API. Firefox and Zen do not, and take this path. */
+function needsBroadAccess() {
+  return !globalThis.chrome?.downloads;
 }
 
 async function toggleSite(entry, on, checkbox) {
@@ -187,6 +213,18 @@ function renderSites() {
 
   const box = $('catalog');
   box.replaceChildren();
+
+  if (needsBroadAccess()) {
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent =
+      'On this browser, turning a site on also asks for access to all sites. ' +
+      'Downloads are served from CDN hostnames that change per file, and this ' +
+      'browser only reports requests to hosts the extension can access, so ' +
+      'per-site access sees the page and misses the download. Nothing is ' +
+      'captured that a site rule below does not match.';
+    box.append(note);
+  }
   for (const { entry, custom: isCustom } of rows) {
     const on = !!ruleFor(entry.id)?.enabled;
     const row = document.createElement('label');
