@@ -163,6 +163,11 @@ export function start() {
         respond({ ok: true });
         return;
       }
+      if (msg?.type === 'clearLog') {
+        await ext.storage.local.set({ captureLog: [] });
+        respond({ ok: true });
+        return;
+      }
       if (msg?.type === 'forget') {
         await q.remove(msg.id);
         await host.releaseBytes?.({ id: msg.id });
@@ -200,6 +205,11 @@ export async function status() {
     rulesEnabled: enabled.length,
     unpermitted: await unpermittedSites(enabled),
     recent: captureLog.slice(0, 8),
+    // The whole buffer, for the popup's copy button. Reading eight lines off a
+    // screen and retyping them is how detail gets lost between the browser that
+    // has the problem and the place the fix gets written.
+    log: captureLog,
+    debugLog: cfg.debugLog,
     ...(await host.stats?.() || {})
   };
 }
@@ -233,6 +243,6 @@ export async function logDecision(entry) {
   try {
     const { captureLog = [] } = await ext.storage.local.get('captureLog');
     captureLog.unshift({ at: Date.now(), ...entry });
-    await ext.storage.local.set({ captureLog: captureLog.slice(0, 25) });
+    await ext.storage.local.set({ captureLog: captureLog.slice(0, entry.debug ? 300 : 25) });
   } catch { /* diagnostics must never break capture */ }
 }

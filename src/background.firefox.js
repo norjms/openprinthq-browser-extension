@@ -144,10 +144,15 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
       // from a CDN host the rule does not name would otherwise be invisible,
       // which is the failure this logging exists to make visible. The host is
       // included so an unmatched asset host can be identified and added.
-      if (worthLogging(item, headers, verdict, details, cfg)) {
+      if (cfg.debugLog || worthLogging(item, headers, verdict, details, cfg)) {
         await ingest.logDecision({
+          debug: cfg.debugLog,
           name: hostOf(details.url) + ' ' + (item.filename || '(unnamed)'),
-          reason: verdict.reason + (isAttachment(headers) ? ' [offered as a download]' : '')
+          reason: verdict.reason + (isAttachment(headers) ? ' [offered as a download]' : '') +
+            (cfg.debugLog
+              ? ` | ${details.type} ${details.statusCode} ${headerValue(headers, 'content-type') || 'no content-type'}` +
+                ` | from ${hostOf(details.documentUrl || details.originUrl || '') }`
+              : '')
         });
       }
       return {};
@@ -171,6 +176,14 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
         reason: `${(declared / 1048576).toFixed(0)} MB, over the ${cfg.maxSizeMb} MB limit`
       });
       return {};
+    }
+
+    if (cfg.debugLog) {
+      await ingest.logDecision({
+        debug: true,
+        name: hostOf(details.url) + ' ' + (item.filename || '(unnamed)'),
+        reason: 'CAPTURING | ' + details.type + ' ' + (contentLength(headers) ?? '?') + ' bytes'
+      });
     }
 
     verdicts.set(details.requestId, {

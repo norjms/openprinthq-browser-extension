@@ -85,7 +85,13 @@ export const DEFAULTS = {
   // it, but it is not the safe default to ship.
   keepLocalCopy: true,
   maxSizeMb: 200,
-  notify: true
+  notify: true,
+  // Logs every response the extension is shown, not just the ones a rule
+  // nearly matched. Off by default because it is noisy by design: it exists to
+  // answer "is this request reaching the extension at all", which no amount of
+  // filtered logging can answer, since a filtered log cannot distinguish
+  // "filtered out" from "never seen".
+  debugLog: false
 };
 
 export function newRuleFromCatalog(entry) {

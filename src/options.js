@@ -323,7 +323,12 @@ async function applyCaptureSettings() {
   // a per-site override the UI does not expose is a setting the user cannot
   // find when it surprises them.
   const rules = cfg.rules.map((r) => ({ ...r, extensions, maxSizeMb }));
-  await persist({ extensions, maxSizeMb, rules, keepLocalCopy: $('keepLocalCopy').checked, notify: $('notify').checked });
+  await persist({
+    extensions, maxSizeMb, rules,
+    keepLocalCopy: $('keepLocalCopy').checked,
+    notify: $('notify').checked,
+    debugLog: $('debugLog').checked
+  });
 }
 
 // ---- boot ---------------------------------------------------------------
@@ -364,7 +369,9 @@ async function init() {
 
   $('test').addEventListener('click', testConnection);
   $('addCustom').addEventListener('click', addCustom);
-  for (const id of ['extensions', 'maxSizeMb', 'keepLocalCopy', 'notify']) {
+  $('debugLog').checked = !!cfg.debugLog;
+
+  for (const id of ['extensions', 'maxSizeMb', 'keepLocalCopy', 'notify', 'debugLog']) {
     $(id).addEventListener('change', applyCaptureSettings);
   }
 }

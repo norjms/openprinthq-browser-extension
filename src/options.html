@@ -73,6 +73,15 @@
         <input id="notify" type="checkbox" />
         Show a notification for each capture
       </label>
+      <label class="check">
+        <input id="debugLog" type="checkbox" />
+        Log every request the extension is shown (diagnostics)
+      </label>
+      <p class="muted">
+        Noisy on purpose. It answers the one question a filtered log cannot:
+        whether a request reaches the extension at all. A filtered log cannot
+        tell "filtered out" apart from "never seen". Turn it off afterwards.
+      </p>
     </section>
 
     <p id="saved" class="saved"></p>

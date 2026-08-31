@@ -43,14 +43,47 @@ function renderStatus(s) {
       (s.unpermitted.length === 1 ? 'it' : 'them') + ' until access is granted in Settings.', 'err'));
   }
 
+  if (s.debugLog) {
+    head.append(line('Diagnostic logging is on. Turn it off in Settings when done.', 'err'));
+  }
+
   if (s.recent?.length) {
     const det = document.createElement('details');
     const sum = document.createElement('summary');
-    sum.textContent = 'Recently seen and not captured';
+    sum.textContent = 'Recently seen and not captured (' + (s.log?.length || s.recent.length) + ')';
     det.append(sum);
     for (const r of s.recent) {
       det.append(line((r.name || '(unnamed)') + ': ' + r.reason));
     }
+
+    // Reading lines off a screen and retyping them is where detail gets lost
+    // between the browser with the problem and the place the fix is written.
+    const row = document.createElement('div');
+    row.className = 'actions';
+
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy full log';
+    copy.addEventListener('click', async () => {
+      const text = (s.log || []).map((r) =>
+        new Date(r.at).toISOString().slice(11, 19) + '  ' + (r.name || '(unnamed)') + ': ' + r.reason
+      ).join('\n');
+      try {
+        await navigator.clipboard.writeText(text || '(empty)');
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Could not copy';
+      }
+    });
+
+    const clear = document.createElement('button');
+    clear.textContent = 'Clear log';
+    clear.addEventListener('click', async () => {
+      await ext.runtime.sendMessage({ type: 'clearLog' });
+      load();
+    });
+
+    row.append(copy, clear);
+    det.append(row);
     head.append(det);
   }
 }
