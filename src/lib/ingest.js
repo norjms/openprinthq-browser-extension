@@ -199,7 +199,7 @@ export async function status() {
     instanceUrl: cfg.instanceUrl || '',
     rulesEnabled: enabled.length,
     unpermitted: await unpermittedSites(enabled),
-    recent: captureLog.slice(0, 5),
+    recent: captureLog.slice(0, 8),
     ...(await host.stats?.() || {})
   };
 }
@@ -233,6 +233,6 @@ export async function logDecision(entry) {
   try {
     const { captureLog = [] } = await ext.storage.local.get('captureLog');
     captureLog.unshift({ at: Date.now(), ...entry });
-    await ext.storage.local.set({ captureLog: captureLog.slice(0, 10) });
+    await ext.storage.local.set({ captureLog: captureLog.slice(0, 25) });
   } catch { /* diagnostics must never break capture */ }
 }

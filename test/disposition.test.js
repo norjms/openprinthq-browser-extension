@@ -76,3 +76,12 @@ test('nameForResponse prefers the header and falls back to the URL', () => {
     'real.stl');
   assert.equal(nameForResponse(H(), url), 'fallback.stl');
 });
+
+test('an attachment is recognised even when the name looks like page furniture', () => {
+  // The noise filter drops .json and .css so the popup is readable, but it
+  // consults this first. A server that offers a download under an unhelpful
+  // name is exactly the case that must not be filtered out.
+  const h = H(['content-disposition', 'attachment; filename="plate.gcode.3mf"'],
+    ['content-type', 'application/json']);
+  assert.equal(isAttachment(h), true);
+});

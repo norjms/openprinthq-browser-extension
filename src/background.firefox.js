@@ -34,10 +34,10 @@
 //   into a loop: see readBytes below.
 
 import { loadConfig } from './lib/config.js';
-import { decide, patternToRegExp } from './lib/match.js';
+import { decide, patternToRegExp, extensionOf } from './lib/match.js';
 import { safeName } from './lib/paths.js';
 import { extractProvenance } from './lib/provenance.js';
-import { nameForResponse, headerValue, contentLength } from './lib/disposition.js';
+import { nameForResponse, headerValue, contentLength, isAttachment } from './lib/disposition.js';
 import { attach, joinChunks } from './lib/streamcapture.js';
 import * as api from './lib/client.js';
 import * as q from './lib/queue.js';
@@ -144,10 +144,10 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
       // from a CDN host the rule does not name would otherwise be invisible,
       // which is the failure this logging exists to make visible. The host is
       // included so an unmatched asset host can be identified and added.
-      if (verdict.rule || startedOnWatchedSite(details, cfg)) {
+      if (worthLogging(item, headers, verdict, details, cfg)) {
         await ingest.logDecision({
           name: hostOf(details.url) + ' ' + (item.filename || '(unnamed)'),
-          reason: verdict.reason
+          reason: verdict.reason + (isAttachment(headers) ? ' [offered as a download]' : '')
         });
       }
       return {};
@@ -189,6 +189,32 @@ ext.webRequest.onHeadersReceived.addListener(async (details) => {
   }
   return {};
 }, { urls: ['http://*/*', 'https://*/*'], types: TYPES }, ['blocking', 'responseHeaders']);
+
+// The furniture of any web page. A site rule matches the whole site, so every
+// stylesheet and API call on it reaches the matcher and is rejected for the
+// same uninteresting reason. Logging those buried the one line worth reading
+// under four of them, which is worse than not logging at all: it looks like
+// the extension is working while the download is nowhere in the list.
+const WEB_NOISE = new Set([
+  '.css', '.js', '.mjs', '.json', '.map', '.html', '.htm', '.xml', '.txt',
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg', '.ico', '.bmp',
+  '.woff', '.woff2', '.ttf', '.otf', '.eot',
+  '.mp4', '.webm', '.mp3', '.wasm', ''
+]);
+
+/**
+ * Whether a rejection is worth a line in the popup.
+ *
+ * Anything the server offered as an attachment always is, whatever its
+ * extension: that is a real download this extension decided not to take, which
+ * is precisely the case worth seeing. Everything else has to clear the noise
+ * filter first.
+ */
+function worthLogging(item, headers, verdict, details, cfg) {
+  if (isAttachment(headers)) return true;
+  if (!(verdict.rule || startedOnWatchedSite(details, cfg))) return false;
+  return !WEB_NOISE.has(extensionOf(item.filename));
+}
 
 function hostOf(url) {
   try { return new URL(url).host; } catch { return '(unknown host)'; }
