@@ -56,11 +56,12 @@ async function readProvenance() {
       target: { tabId: tab.id },
       // The extractor is passed as a string and rebuilt in the page, because
       // executeScript cannot reach this worker's imports.
-      func: (src, url) => {
-        const fn = new Function('return ' + src)();
-        return fn(document, url);
-      },
-      args: [extractProvenance.toString(), tab.url]
+      // The function itself, not its source. The browser serialises it, which
+      // works on both engines and needs no eval: Firefox's extension CSP
+      // forbids new Function outright, so the stringified form would have
+      // failed there and nowhere else.
+      func: extractProvenance,
+      args: [tab.url]
     });
     const p = res?.result;
     return p && Object.keys(p).length ? p : null;
@@ -78,29 +79,60 @@ chrome.tabs.onUpdated.addListener((_id, info, tab) => {
 
 // ---- capture ------------------------------------------------------------
 
-chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+/**
+ * Decide whether a download is ours and record what we know about it.
+ *
+ * Shared by both capture paths. Returns the suggested filename, or null when
+ * the download is not being captured.
+ */
+async function considerDownload(item) {
+  await refreshActiveTab();
+  const cfg = await loadConfig();
+  if (!cfg.instanceUrl || !cfg.accessKey) return null;
+
+  const verdict = decide(item, cfg.rules, lastActiveUrl);
+  if (!verdict.capture) return null;
+
+  const name = safeName(verdict.name || item.filename);
+  await mark(item.id, {
+    rule: verdict.rule.id,
+    folder: verdict.rule.folder || 'Downloads',
+    name,
+    sourceUrl: item.finalUrl || item.url || null,
+    // Read the listing page NOW. This is the only moment the creator and
+    // licence are reachable: the tab may be closed or navigated away long
+    // before the download finishes and the queue drains.
+    provenance: await readProvenance()
+  });
+  return name;
+}
+
+// Two capture paths, because the engines differ on one API.
+//
+// onDeterminingFilename is Chrome-only. It is the better one: it lets us put
+// every captured file in a single folder, which is what makes cleanup safe,
+// since the extension can then never delete anything it did not create.
+//
+// Firefox, and therefore Zen, has never implemented it. There the file lands
+// wherever the browser was going to put it and we read it back from there. The
+// upload is identical; only the local copy differs, so keepLocalCopy is forced
+// on for that path rather than the extension deleting a file out of the user's
+// own Downloads folder.
+export const HAS_FILENAME_HOOK = typeof chrome.downloads.onDeterminingFilename !== 'undefined';
+
+if (!HAS_FILENAME_HOOK) {
+  chrome.downloads.onCreated.addListener((item) => {
+    considerDownload(item).catch((e) => console.error('[openprinthq] capture decision failed', e));
+  });
+}
+
+if (HAS_FILENAME_HOOK) chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
   // Returning true promises an async suggest(). Failing to call it hangs the
   // download forever, so every path below ends in exactly one call.
   (async () => {
     try {
-      await refreshActiveTab();
-      const cfg = await loadConfig();
-      if (!cfg.instanceUrl || !cfg.accessKey) return suggest();
-
-      const verdict = decide(item, cfg.rules, lastActiveUrl);
-      if (!verdict.capture) return suggest();
-
-      const name = safeName(verdict.name || item.filename);
-      await mark(item.id, {
-        rule: verdict.rule.id,
-        folder: verdict.rule.folder || 'Downloads',
-        name,
-        sourceUrl: item.finalUrl || item.url || null,
-        // Read the listing page NOW. This is the only moment the creator and
-        // licence are reachable: the tab may be closed or navigated away long
-        // before the download finishes and the queue drains.
-        provenance: await readProvenance()
-      });
+      const name = await considerDownload(item);
+      if (!name) return suggest();
       // One folder for everything captured, so it is unambiguous which files
       // the extension touched and cleanup can never reach anything else.
       suggest({ filename: CAPTURE_DIR + '/' + name, conflictAction: 'uniquify' });
@@ -143,6 +175,7 @@ chrome.downloads.onChanged.addListener(async (delta) => {
     folder: meta.folder,
     rule: meta.rule,
     sourceUrl: meta.sourceUrl,
+    provenance: meta.provenance || null,
     size: item.fileSize ?? null
   });
   drain();
@@ -236,6 +269,11 @@ async function readCaptured(path) {
 
 async function finishLocalCopy(item, cfg) {
   if (cfg.keepLocalCopy) return;
+  // Without the filename hook the file was never redirected anywhere: it is
+  // sitting in the user's own Downloads folder, where they put it. Deleting it
+  // would be the extension removing a file it did not create, which is not a
+  // setting anyone meant to switch on.
+  if (!HAS_FILENAME_HOOK) return;
   // Only ever the file this extension redirected into its own folder.
   try {
     await chrome.downloads.removeFile(item.downloadId);

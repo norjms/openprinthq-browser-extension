@@ -133,3 +133,26 @@ test/
 - Web Store publishing needs a one-time developer account, and `downloads` plus a
   broad optional host permission will draw a manual review. The listing needs a
   justification per permission.
+
+## Zen Browser and Firefox
+
+One codebase, one manifest, no build step. `background` declares both
+`service_worker` and `scripts`: Chrome 121+ ignores `scripts` when a service
+worker is present, and Firefox only supports `scripts`.
+
+**Loading it in Zen:** `about:debugging` -> This Firefox -> Load Temporary
+Add-on -> pick `manifest.json`. Zen is a Firefox fork, so it uses Firefox's
+add-on machinery. A temporary add-on is removed when the browser closes;
+permanent installation needs a signed build from addons.mozilla.org.
+
+**One behaviour genuinely differs, and it is not a bug.** Firefox has never
+implemented `downloads.onDeterminingFilename`, so on Zen the extension cannot
+redirect a captured file into its own folder. The file lands wherever the
+browser was going to put it and is read back from there. The upload is
+identical.
+
+The consequence is that "delete the local copy after upload" does nothing on
+Zen. On Chrome that setting deletes a file the extension itself placed in
+`Downloads/OpenPrintHQ`. On Zen the file is in the user's own Downloads folder,
+and an extension deleting a file it did not create is not what anyone meant to
+switch on.
