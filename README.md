@@ -15,6 +15,13 @@ Note that Web Store distribution ships readable JavaScript either way. Keeping
 the repo private buys control over issues, forks and contribution, not secrecy
 of the code.
 
+## Look
+
+The popup and the options page use artisanhub-ui's glass-dark theme (pinned at 0.1.0), the look shared by the
+OpenPrintHQ and ArtisanHub apps. `scripts/sync-ui.mjs` copies its values, base classes and fonts (Manrope, Sora,
+JetBrains Mono, SIL Open Font License) into `src/ui/`, so the extension fetches nothing. `node test/screenshots.mjs
+<out>` renders both pages with sample data (needs playwright).
+
 ## How capture works
 
 Manifest V3 gives an extension no access to a download's bytes in flight.

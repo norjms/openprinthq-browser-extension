@@ -1,29 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="glass-dark">
 <head>
   <meta charset="utf-8" />
   <title>OpenPrintHQ</title>
+  <link rel="stylesheet" href="ui/fonts.css" />
+  <link rel="stylesheet" href="ui/theme.css" />
+  <link rel="stylesheet" href="ui/base.css" />
   <link rel="stylesheet" href="options.css" />
   <style>
-    body { width: 360px; }
-    main { padding: 1rem; }
-    .item { border-bottom: 1px solid var(--border); padding: 0.5rem 0; font-size: 0.88rem; }
-    .item:last-child { border-bottom: 0; }
-    .item .n { font-weight: 600; overflow-wrap: anywhere; }
-    .actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
-    .actions button { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
-    .head { font-size: 0.82rem; margin-bottom: 0.6rem; }
-    .head > div { margin-bottom: 0.15rem; overflow-wrap: anywhere; }
-    .head details { margin-top: 0.35rem; }
-    .head summary { cursor: pointer; }
+    body { width: 420px; min-height: 0; }
+    main { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .top { display: flex; align-items: center; gap: 12px; }
+    .top h2 { margin: 0; flex: 1; }
+    .ah-icon-tile svg { width: 20px; height: 20px; }
+    .item { border-top: 1px solid var(--ah-row-line); padding: 10px 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .item .n { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+    .item .st { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 6px; }
+    .head { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .head > div { overflow-wrap: anywhere; }
+    .head details { margin-top: 4px; }
+    .head summary { cursor: pointer; color: var(--ah-text-2); }
+    .head details > div { padding: 3px 0 0 14px; font-size: 12px; }
+    .head details .actions { margin-top: 6px; padding-left: 14px; }
+    #list:empty { display: none; }
+    .item .ah-chip { white-space: normal; }
   </style>
 </head>
-<body>
+<body class="ah-root ah-page">
   <main>
-    <h2>Capture queue</h2>
+    <div class="top"><span class="ah-icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14"/></svg></span>
+      <h2>Capture queue</h2></div>
     <div id="head" class="head"></div>
     <div id="list"></div>
-    <p class="row"><button id="options">Settings</button></p>
+    <div class="row" style="margin-top:0"><button id="options" class="ghost">Settings</button></div>
   </main>
   <script type="module" src="popup.js"></script>
 </body>

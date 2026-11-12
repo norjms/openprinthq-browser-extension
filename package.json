@@ -1,11 +1,12 @@
 {
   "name": "openprinthq-browser-extension",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "sync-ui": "node scripts/sync-ui.mjs"
   }
 }

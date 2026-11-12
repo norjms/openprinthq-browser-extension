@@ -62,6 +62,7 @@ function renderStatus(s) {
     row.className = 'actions';
 
     const copy = document.createElement('button');
+    copy.className = 'sm';
     copy.textContent = 'Copy full log';
     copy.addEventListener('click', async () => {
       const text = (s.log || []).map((r) =>
@@ -76,6 +77,7 @@ function renderStatus(s) {
     });
 
     const clear = document.createElement('button');
+    clear.className = 'sm';
     clear.textContent = 'Clear log';
     clear.addEventListener('click', async () => {
       await ext.runtime.sendMessage({ type: 'clearLog' });
@@ -105,8 +107,8 @@ function render(queue) {
     n.className = 'n';
     n.textContent = item.name;
 
-    const s = document.createElement('div');
-    s.className = item.status === 'failed' ? 'err' : 'muted';
+    const s = document.createElement('span');
+    s.className = 'ah-chip ' + (item.status === 'failed' ? 'ah-chip--bad' : 'ah-chip--warn');
     s.textContent = item.status === 'failed'
       ? (item.error || 'failed')
       : 'waiting, attempt ' + ((item.attempts || 0) + 1);
@@ -125,12 +127,14 @@ function render(queue) {
     const actions = document.createElement('div');
     actions.className = 'actions';
     const retry = document.createElement('button');
+    retry.className = 'sm';
     retry.textContent = 'Retry now';
     retry.addEventListener('click', async () => {
       await ext.runtime.sendMessage({ type: 'retry', id: item.id });
       load();
     });
     const forget = document.createElement('button');
+    forget.className = 'sm';
     forget.textContent = 'Remove';
     forget.addEventListener('click', async () => {
       await ext.runtime.sendMessage({ type: 'forget', id: item.id });
@@ -138,9 +142,12 @@ function render(queue) {
     });
     actions.append(retry, forget);
 
-    div.append(n, s);
+    const st = document.createElement('div');
+    st.className = 'st';
+    st.append(s, actions);
+    div.append(n);
     if (why) div.append(why);
-    div.append(actions);
+    div.append(st);
     list.append(div);
   }
 }
