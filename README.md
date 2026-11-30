@@ -1,15 +1,15 @@
 # OpenPrintHQ Download Capture
 
-A Chromium extension that watches downloads on sites you choose and puts the
-files straight into your OpenPrintHQ Files tab.
+A browser extension (Chrome and other Chromium browsers, Firefox and Zen) that
+watches downloads on sites you choose and puts the files straight into your
+OpenPrintHQ Files tab.
 
-Private repo. Sixth in the OpenPrintHQ set, alongside `openprinthq`,
-`openprinthq-engine`, `openprinthq-cloud-client`, `openprinthq-master` and
-`openprinthq-terraform`. It is a separate program that talks to OpenPrintHQ over
-HTTP and shares no code with it, so the app's AGPL does not reach it. There is
-no LICENSE file: the default is all rights reserved, which is the right default
-for a private repo and is a decision to revisit deliberately if this is ever
-published as source.
+Private repo, part of the OpenPrintHQ set alongside `openprinthq` (the hub, with
+the farm in `farm/`), `openprinthq-engine` and `openprinthq-master`. It is a
+separate program that talks to OpenPrintHQ over HTTP and shares no code with
+it. Like the rest of OpenPrintHQ it is licensed under the GNU Affero General
+Public License, version 3 or later: see `LICENSE` (`package.json` says
+`AGPL-3.0-or-later`). The bundled fonts keep their own SIL Open Font License.
 
 Note that Web Store distribution ships readable JavaScript either way. Keeping
 the repo private buys control over issues, forks and contribution, not secrecy
@@ -18,7 +18,9 @@ of the code.
 ## Look
 
 The popup and the options page use artisanhub-ui's glass-dark theme (pinned at 0.1.0), the look shared by the
-OpenPrintHQ and ArtisanHub apps. `scripts/sync-ui.mjs` copies its values, base classes and fonts (Manrope, Sora,
+OpenPrintHQ apps. That package is now openprinthq-ui, kept in `ui/` in `norjms/openprinthq` (tags `ui-vX.Y.Z`);
+`scripts/sync-ui.mjs` still checks for a package named `artisanhub-ui`, so moving to a newer tag needs that check
+changed too. `scripts/sync-ui.mjs` copies its values, base classes and fonts (Manrope, Sora,
 JetBrains Mono, SIL Open Font License) into `src/ui/`, so the extension fetches nothing. `node test/screenshots.mjs
 <out>` renders both pages with sample data (needs playwright).
 
@@ -67,8 +69,9 @@ Both are reached with an access key, sent as `X-Api-Key`. It is the same kind of
 credential a slicer session holds, so the worst a stolen one can do is put a
 file in the owner's own library. It cannot control a printer.
 
-Requires the control-plane at `openprinthq` commit adding `/api/pub/v1/ingest/*`
-and the Settings access-key UI.
+Requires the farm's control-plane (`farm/control-plane` in `norjms/openprinthq`,
+formerly the `openprinthq-farm` repo), which serves `/api/pub/v1/ingest/*`,
+`/api/pub/v1/storage/*` and `/printhost`, and its Settings access-key section.
 
 ## Install for development
 
@@ -80,7 +83,7 @@ and the Settings access-key UI.
    Zen or Firefox: open `about:debugging`, This Firefox, **Load Temporary
    Add-on**, and pick `dist/firefox/manifest.json`. There is no file-access
    toggle to set, and there is no equivalent of one.
-3. In OpenPrintHQ, go to Settings, Browser extension and scripts, and create a
+3. In the OpenPrintHQ farm, go to Settings, Browser extension, and create a
    key. It is shown once.
 4. Open the extension's options, paste the instance URL and the key, and choose
    **Save and test**. Granting host permission for the instance happens here,
