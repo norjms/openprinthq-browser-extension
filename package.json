@@ -2,7 +2,7 @@
   "name": "openprinthq-browser-extension",
   "version": "0.0.7",
   "private": true,
-  "license": "AGPL-3.0-or-later",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

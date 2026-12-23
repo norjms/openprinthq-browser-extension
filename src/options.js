@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- options page.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 
 import { CATALOG, DEFAULT_EXTENSIONS, loadConfig, saveConfig, newRuleFromCatalog } from './lib/config.js';
 import { normaliseInstanceUrl, originPattern } from './lib/paths.js';

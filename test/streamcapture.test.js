@@ -1,4 +1,4 @@
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // One invariant, asserted on every path: everything the filter is given, it
 // writes back, in order, exactly once. A capture that fails costs a click. A

@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- the upload queue.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // MV3 service workers are killed whenever the browser feels like it, including
 // between "download finished" and "upload started". Anything held only in

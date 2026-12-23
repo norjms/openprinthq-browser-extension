@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- provenance extraction.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // Creator, licence and source site are knowable at exactly one moment: while
 // the browser is standing on the listing page. Nothing in an STL carries them,

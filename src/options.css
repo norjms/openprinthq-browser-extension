@@ -1,5 +1,5 @@
 /* OpenPrintHQ browser extension -- options page and popup.
-   Copyright (c) 2026 James Norman. All rights reserved.
+   Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
    The look is artisanhub-ui's glass-dark (ui/theme.css, ui/base.css, ui/fonts.css, copied by
    scripts/sync-ui.mjs); colours come only from its --ah-* values. */
 [hidden] { display: none !important; }

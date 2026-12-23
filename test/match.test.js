@@ -1,4 +1,4 @@
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // The matcher decides whether a file the user downloaded leaves their machine.
 // Both failure directions are worth a test: capturing something from a site the

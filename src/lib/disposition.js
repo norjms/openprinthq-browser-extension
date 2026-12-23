@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- naming a file from its response headers.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // On the Firefox path there is no download to ask for a filename, so the name
 // comes from the response itself. That is earlier and, in one way, better: it

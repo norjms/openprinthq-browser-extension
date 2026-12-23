@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- API client.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // Two ingest paths, chosen by asking the deployment which it has:
 //

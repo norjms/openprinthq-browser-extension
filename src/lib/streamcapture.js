@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- reading a response without consuming it.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // Firefox hands an extension the response bytes in flight through
 // webRequest.filterResponseData. Whatever the extension does with them, it is

@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- build.
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // Two engines, two manifests, two artifacts. Chrome MV3 refuses
 // webRequestBlocking outright and Firefox has no downloads.onDeterminingFilename,
@@ -30,6 +30,7 @@ for (const t of TARGETS) {
   const dir = join(out, t.name);
   await mkdir(dir, { recursive: true });
   await cp(join(root, 'src'), join(dir, 'src'), { recursive: true });
+  for (const f of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) await cp(join(root, f), join(dir, f));
   await cp(join(root, 'icons'), join(dir, 'icons'), { recursive: true });
 
   const manifest = JSON.parse(await readFile(join(root, t.manifest), 'utf8'));

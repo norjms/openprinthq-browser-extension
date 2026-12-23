@@ -1,4 +1,4 @@
-// Copyright (c) 2026 James Norman. All rights reserved.
+// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
 //
 // toFileUrl exists because getting it wrong produces a bare network error with
 // no hint that the path was the problem. These are the shapes Chrome actually
