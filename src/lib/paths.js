@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- path and object-key helpers.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Pure, and tested, because both functions here fail in ways that produce a
 // useless error message. A malformed file URL surfaces as a bare network error

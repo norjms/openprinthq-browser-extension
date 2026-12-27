@@ -1,4 +1,4 @@
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // originPattern decides what the extension asks the user to allow. Getting it
 // wrong asks for either nothing useful or far too much, and neither shows up

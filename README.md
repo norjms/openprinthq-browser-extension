@@ -7,12 +7,9 @@ OpenPrintHQ Files tab.
 Private repo, part of the OpenPrintHQ set alongside `openprinthq` (the hub, with
 the farm in `farm/`), `openprinthq-engine` and `openprinthq-master`. It is a
 separate program that talks to OpenPrintHQ over HTTP and shares no code with
-it. It is licensed under the Elastic License 2.0 with the Commons Clause (see
-[LICENSE](LICENSE)): free to use, change and share, at home or in your business,
-but only James Norman may sell it or offer it as a paid or hosted service. The
-bundled fonts and the shared look keep their own licenses: see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Copies up to December 23, 2026
-carried the AGPL-3.0.
+it. It is licensed under the GNU Affero General Public License, version 3 or
+later: see [LICENSE](LICENSE). The bundled fonts and the shared look keep their
+own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Note that Web Store distribution ships readable JavaScript either way. Keeping
 the repo private buys control over issues, forks and contribution, not secrecy

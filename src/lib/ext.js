@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- the one namespace both engines answer to.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Firefox defines `browser` with promise-returning methods. Chrome defines
 // `chrome`, which has returned promises for MV3 since 116 but has no `browser`

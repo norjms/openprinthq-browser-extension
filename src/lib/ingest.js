@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- the upload half, shared by both engines.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Everything from "we have some bytes and a name" onward lives here, because
 // it is identical on Chrome and Firefox and the two capture front ends have

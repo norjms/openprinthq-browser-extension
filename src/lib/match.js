@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- which downloads to capture.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Kept pure and dependency-free so it can be tested without a browser. Getting
 // this wrong in either direction is bad in a different way: too loose and the

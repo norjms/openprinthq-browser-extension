@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- capture on Chrome.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Chrome gives an extension no access to a download's bytes in flight.
 // declarativeNetRequest cannot see response bodies, chrome.debugger can but

@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- build.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Two engines, two manifests, two artifacts. Chrome MV3 refuses
 // webRequestBlocking outright and Firefox has no downloads.onDeterminingFilename,

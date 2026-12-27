@@ -1,4 +1,4 @@
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // On the Firefox path this is the only source of a filename, so every shape a
 // server actually sends has to land somewhere sensible. Getting it wrong does

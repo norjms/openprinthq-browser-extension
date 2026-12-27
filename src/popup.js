@@ -1,5 +1,5 @@
 // OpenPrintHQ browser extension -- popup.
-// Copyright (c) 2026 James Norman. Elastic License 2.0 with the Commons Clause: see LICENSE.
+// Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 //
 // Reads everything from the background rather than from storage directly, so
 // there is one owner of that state and the popup cannot show a view the
