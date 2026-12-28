@@ -25,11 +25,11 @@ const rules = ['printables', 'makerworld', 'thangs', 'cults3d', 'myminifactory']
 writeFileSync(join(stage, 'ext', 'src', 'stub.js'), `(function(){
   const q = new URLSearchParams(location.search);
   const state = q.get('state') || 'busy';
-  const cfg = state === 'new' ? {} : { instanceUrl: 'https://farm.example.com', accessKey: 'ophqx_5c1e09d2xxxxxxxxxxxx',
+  const cfg = state === 'new' ? {} : { instanceUrl: 'https://hub.example.com', accessKey: 'ophqx_5c1e09d2xxxxxxxxxxxx',
     rules: ${JSON.stringify(rules)}.map((r) => Object.assign({ label: r.id, sitePatterns: [], assetPatterns: [], extensions: ['.3mf', '.stl', '.step', '.zip'], maxSizeMb: 200 }, r)),
     keepLocalCopy: true, maxSizeMb: 200, notify: true, debugLog: false };
   const status = state === 'new' ? { engine: 'Chrome engine (download, then read back from disk)', configured: false, rulesEnabled: 0 } : {
-    engine: 'Chrome engine (download, then read back from disk)', configured: true, rulesEnabled: 5, instanceUrl: 'https://farm.example.com',
+    engine: 'Chrome engine (download, then read back from disk)', configured: true, rulesEnabled: 5, instanceUrl: 'https://hub.example.com',
     recent: [{ name: 'dragon_lamp_preview.jpg', reason: 'not a model file type (.jpg)' }, { name: 'readme.pdf', reason: 'not a model file type (.pdf)' }],
     log: [{ at: ${now}, name: 'dragon_lamp_preview.jpg', reason: 'not a model file type (.jpg)' }] };
   const queue = state === 'new' ? [] : [
@@ -109,7 +109,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 let failures = 0;
 for (const v of VIEWS) {
-  const [w, h] = [1280, 860];
+  const [w, h] = [1280, 800];
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
