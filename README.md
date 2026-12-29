@@ -4,16 +4,12 @@ A browser extension (Chrome and other Chromium browsers, Firefox and Zen) that
 watches downloads on sites you choose and puts the files straight into your
 OpenPrintHQ Files tab.
 
-Private repo, part of the OpenPrintHQ set alongside `openprinthq` (the hub, with
-the farm in `farm/`), `openprinthq-engine` and `openprinthq-master`. It is a
+Part of the OpenPrintHQ set alongside [`openprinthq`](https://github.com/norjms/openprinthq) (the hub, with
+the farm in `farm/`) and `openprinthq-engine`. It is a
 separate program that talks to OpenPrintHQ over HTTP and shares no code with
 it. It is licensed under the GNU Affero General Public License, version 3 or
 later: see [LICENSE](LICENSE). The bundled fonts and the shared look keep their
 own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Note that Web Store distribution ships readable JavaScript either way. Keeping
-the repo private buys control over issues, forks and contribution, not secrecy
-of the code.
 
 ## Look
 

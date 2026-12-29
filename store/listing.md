@@ -52,8 +52,7 @@ file storage. Not sold, not used for anything else, not passed on.
 
 **Privacy policy:** https://openprinthq.com/privacy (it has a part for the browser add-ons)
 
-**Source:** https://github.com/norjms/openprinthq-browser-extension (private today: a reviewer and the AGPL notice need it
-public, or a source package with each version)
+**Source:** https://github.com/norjms/openprinthq-browser-extension
 
 **Pictures** (1280 x 800): `node build.mjs && node test/screenshots.mjs store/screenshots`. **Icon:** `icons/icon128.png`.
 
