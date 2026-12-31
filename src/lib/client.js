@@ -140,9 +140,30 @@ export async function uploadViaPrintHost(instanceUrl, key, blob, filename) {
   return await res.json().catch(() => ({}));
 }
 
+/**
+ * Which of these addresses is the farm (instanceUrls in paths.js), and what testConnection says there. The first that
+ * takes the key wins. When none does, the refusal of an address that is a farm (it knows the key is wrong) says more
+ * than the "not found" of one that is not.
+ */
+export async function findInstance(urls, key) {
+  let why = null;
+  for (const url of urls) {
+    try {
+      return { url, ...(await testConnection(url, key)) };
+    } catch (e) {
+      if (!why || (why.status === 404 || why.status === 0) && e.status && e.status !== 404) why = e;
+    }
+  }
+  if (why?.status === 404) why = new IngestError('no OpenPrintHQ farm answers at ' + urls[0], { status: 404, retryable: false });
+  throw why || new IngestError('no address', { retryable: false });
+}
+
 /** Cheap round trip for the options page's Test connection button. */
 export async function testConnection(instanceUrl, key) {
-  const caps = await capabilities(instanceUrl, key);
+  const caps = await capabilities(instanceUrl, key).catch((e) => {
+    // A page instead of an answer: some other program, or the hub's own pages.
+    throw e instanceof IngestError ? e : new IngestError('not a farm: ' + instanceUrl, { status: 404, retryable: false });
+  });
   return {
     ok: true,
     path: caps.storage ? 'object storage' : 'print host',
