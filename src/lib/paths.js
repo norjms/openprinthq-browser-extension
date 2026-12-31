@@ -65,10 +65,17 @@ export function objectKey(folder, name, now = new Date()) {
   return [...parts, day, safeName(name)].join('/');
 }
 
-/** Normalise a user-typed instance URL into an origin with no trailing slash. */
-export function normaliseInstanceUrl(input) {
+/** Where the installer puts the farm on a hub. The farm answers only there; the hub itself knows none of its addresses. */
+export const FARM_PATH = '/apps/farm';
+
+/**
+ * The addresses the farm may answer on, likeliest first, for what someone typed: with no trailing slash, and without
+ * the page they copied it from. A farm under a path keeps it. Someone who pastes the hub's address gets the farm of
+ * that hub too. An empty list for an empty field.
+ */
+export function instanceUrls(input) {
   let s = String(input || '').trim();
-  if (!s) return '';
+  if (!s) return [];
   // Only add a scheme when there is none. Prepending unconditionally turns a
   // typo like ftp://host into https://ftp://host, which URL parses happily as
   // the origin https://ftp, and the user gets a connection error naming a host
@@ -78,7 +85,12 @@ export function normaliseInstanceUrl(input) {
   else if (!/^https?$/i.test(scheme[1])) throw new Error('instance URL must be http or https');
   const u = new URL(s);
   if (!/^https?:$/.test(u.protocol)) throw new Error('instance URL must be http or https');
-  return u.origin;
+  // The farm's own pages are under /app: what stands before that is the path the farm is served on.
+  const parts = u.pathname.split('/').filter(Boolean);
+  const page = parts.indexOf('app');
+  const base = page >= 0 ? parts.slice(0, page) : parts;
+  const paths = [base.length ? '/' + base.join('/') : '', FARM_PATH, ''];
+  return [...new Set(paths)].map((p) => u.origin + p);
 }
 
 /**

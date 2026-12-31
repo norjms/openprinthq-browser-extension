@@ -2,7 +2,7 @@
 // Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 
 import { CATALOG, DEFAULT_EXTENSIONS, loadConfig, saveConfig, newRuleFromCatalog } from './lib/config.js';
-import { normaliseInstanceUrl, originPattern } from './lib/paths.js';
+import { instanceUrls, originPattern } from './lib/paths.js';
 import { patternToRegExp, permissionPatterns } from './lib/match.js';
 import * as api from './lib/client.js';
 
@@ -25,16 +25,16 @@ async function persist(patch) {
 async function testConnection() {
   $('testResult').textContent = 'Checking...';
   $('testResult').className = 'result';
-  let origin;
+  let urls;
   try {
-    origin = normaliseInstanceUrl($('instanceUrl').value);
+    urls = instanceUrls($('instanceUrl').value);
   } catch (e) {
     $('testResult').textContent = e.message;
     $('testResult').className = 'result err';
     return;
   }
   const key = $('accessKey').value.trim();
-  if (!origin || !key) {
+  if (!urls.length || !key) {
     $('testResult').textContent = 'Both fields are needed.';
     $('testResult').className = 'result err';
     return;
@@ -43,24 +43,26 @@ async function testConnection() {
   // Host permission is requested here rather than at install, so the extension
   // never ships asking for access to every site the user visits. It must be
   // granted from a user gesture, which this click is.
-  const granted = await chrome.permissions.request({ origins: [origin + '/*'] })
+  const site = originPattern(urls[0]);
+  const granted = await chrome.permissions.request({ origins: [site] })
     .catch(() => false);
   if (!granted) {
-    $('testResult').textContent = 'Permission for ' + origin + ' was declined.';
+    $('testResult').textContent = 'Permission for ' + site.slice(0, -2) + ' was declined.';
     $('testResult').className = 'result err';
     return;
   }
 
-  await persist({ instanceUrl: origin, accessKey: key });
-  $('instanceUrl').value = origin;
+  await persist({ instanceUrl: urls[0], accessKey: key });
 
   try {
-    const r = await api.testConnection(origin, key);
+    const r = await api.findInstance(urls, key);
+    if (r.url !== urls[0]) await persist({ instanceUrl: r.url });
+    $('instanceUrl').value = r.url;
     $('testResult').textContent = 'Connected. Files go in via ' + r.path + '.';
     $('testResult').className = 'result ok';
     // The control-plane being reachable says nothing about the store, which is
     // a different origin and the one that actually receives the file.
-    if (r.path === 'object storage') await checkStoreAccess(origin, key);
+    if (r.path === 'object storage') await checkStoreAccess(r.url, key);
   } catch (e) {
     $('testResult').textContent = e.message;
     $('testResult').className = 'result err';

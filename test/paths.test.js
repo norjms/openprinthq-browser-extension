@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toFileUrl, safeName, objectKey, normaliseInstanceUrl } from '../src/lib/paths.js';
+import { toFileUrl, safeName, objectKey, instanceUrls } from '../src/lib/paths.js';
 import { backoffMs, due, nextWakeAt } from '../src/lib/queue.js';
 
 test('a Windows path keeps its drive colon and encodes everything else', () => {
@@ -46,10 +46,15 @@ test('a folder cannot smuggle traversal into the key', () => {
   assert.equal(key.includes('..'), false);
 });
 
-test('an instance URL is normalised to a bare origin', () => {
-  assert.equal(normaliseInstanceUrl('openprinthq.example'), 'https://openprinthq.example');
-  assert.equal(normaliseInstanceUrl('https://x.example/app/settings/'), 'https://x.example');
-  assert.throws(() => normaliseInstanceUrl('ftp://x.example'));
+test('the farm is looked for where the address says, then where the installer puts it', () => {
+  const farm = 'https://hub.example/apps/farm';
+  assert.deepEqual(instanceUrls('hub.example'), ['https://hub.example', farm]);
+  assert.deepEqual(instanceUrls('https://hub.example/apps/farm/'), [farm, 'https://hub.example']);
+  assert.deepEqual(instanceUrls('https://hub.example/apps/farm/app/settings?tab=extension#x'), [farm, 'https://hub.example']);
+  assert.deepEqual(instanceUrls('https://hub.example/devices'), ['https://hub.example/devices', farm, 'https://hub.example']);
+  assert.deepEqual(instanceUrls('http://10.0.0.5:8080/app/settings/'), ['http://10.0.0.5:8080', 'http://10.0.0.5:8080/apps/farm']);
+  assert.deepEqual(instanceUrls('  '), []);
+  assert.throws(() => instanceUrls('ftp://x.example'));
 });
 
 test('backoff grows, stays jittered, and is capped at thirty minutes', () => {
