@@ -13,7 +13,7 @@
 //                    upload endpoint puts the file in the engine's own library,
 //                    which is exactly what the Files tab falls back to showing.
 //
-// Auth on both is the user's access key, sent as X-Api-Key. It is the same
+// Auth on both is the user's farm key, sent as X-Api-Key. It is the same
 // credential a slicer session holds, so the worst a stolen one can do is put a
 // file in the owner's own library.
 
