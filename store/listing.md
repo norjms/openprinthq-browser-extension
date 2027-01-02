@@ -18,7 +18,7 @@ that runs a 3D print farm; this add-on puts your downloads into its Files tab, r
 - Keep the browser's own copy, or have it removed after your hub confirmed the file.
 - Talks only to the hub address you enter, with a key you make on your hub. No analytics, no tracking.
 
-You need your own OpenPrintHQ and an access key from it (Settings, Integrations, Browser extension).
+You need your own OpenPrintHQ and a farm key from it (Settings, Keys and other apps, Farm keys) with the scope Submit.
 In Chrome and Edge, also turn on **Allow access to file URLs** on the add-on's details page: the add-on reads the finished
 download from your disk.
 
@@ -28,7 +28,7 @@ Free and open source under the AGPL-3.0 or later.
 
 **Why each permission (Chrome, Edge):**
 - downloads: sees when a download from a chosen site finishes, and puts it in the `OpenPrintHQ` folder.
-- storage: keeps the hub address, the access key, the settings and the list of files that wait.
+- storage: keeps the hub address, the farm key, the settings and the list of files that wait.
 - alarms: tries a waiting file again later.
 - notifications: says that a file arrived in the hub, or why it didn't.
 - tabs: knows which site a download was started from.

@@ -25,7 +25,7 @@ const rules = ['printables', 'makerworld', 'thangs', 'cults3d', 'myminifactory']
 writeFileSync(join(stage, 'ext', 'src', 'stub.js'), `(function(){
   const q = new URLSearchParams(location.search);
   const state = q.get('state') || 'busy';
-  const cfg = state === 'new' ? {} : { instanceUrl: 'https://hub.example.com', accessKey: 'ophqx_5c1e09d2xxxxxxxxxxxx',
+  const cfg = state === 'new' ? {} : { instanceUrl: 'https://hub.example.com', accessKey: 'ophqk_5c1e09d2xxxxxxxxxxxx',
     rules: ${JSON.stringify(rules)}.map((r) => Object.assign({ label: r.id, sitePatterns: [], assetPatterns: [], extensions: ['.3mf', '.stl', '.step', '.zip'], maxSizeMb: 200 }, r)),
     keepLocalCopy: true, maxSizeMb: 200, notify: true, debugLog: false };
   const status = state === 'new' ? { engine: 'Chrome engine (download, then read back from disk)', configured: false, rulesEnabled: 0 } : {
@@ -35,7 +35,7 @@ writeFileSync(join(stage, 'ext', 'src', 'stub.js'), `(function(){
   const queue = state === 'new' ? [] : [
     { id: 'a', name: 'dragon_lamp_v2.zip', status: 'waiting', attempts: 0 },
     { id: 'b', name: 'vase_spiral_tall.stl', status: 'waiting', attempts: 2, error: 'OpenPrintHQ did not answer (offline); trying again in a minute.' },
-    { id: 'c', name: 'enclosure_hinge.step', status: 'failed', attempts: 5, error: 'The instance refused the access key (401). Make a new key in Settings, Integrations, Browser extension.' }];
+    { id: 'c', name: 'enclosure_hinge.step', status: 'failed', attempts: 5, error: 'The instance refused the farm key (401). Make a new one in Settings, Keys and other apps.' }];
   const msg = async (m) => (m.type === 'queue' ? { queue } : m.type === 'status' ? { status } : {});
   globalThis.chrome = {
     runtime: { sendMessage: msg, openOptionsPage: () => {}, getManifest: () => ({ version: '0' }), onMessage: { addListener() {} } },

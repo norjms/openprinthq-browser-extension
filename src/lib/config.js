@@ -2,7 +2,7 @@
 // Copyright (c) 2026 James Norman. AGPL-3.0-or-later: see LICENSE.
 
 // Always chrome.storage.local, never .sync. Sync pushes values through Google's
-// servers and onto every browser signed into the profile, and the access key is
+// servers and onto every browser signed into the profile, and the farm key is
 // a credential.
 const AREA = 'local';
 

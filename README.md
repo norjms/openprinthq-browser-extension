@@ -61,13 +61,15 @@ The extension asks the instance which ingest path it has and uses it:
   the engine's own library. That is exactly what the Files tab falls back to
   showing.
 
-Both are reached with an access key, sent as `X-Api-Key`. It is the same kind of
-credential a slicer session holds, so the worst a stolen one can do is put a
-file in the owner's own library. It cannot control a printer.
+Both are reached with a farm key, sent as `X-Api-Key`. Make one in the hub: Admin,
+Settings, Keys and other apps, Farm keys, with the scope Submit. The worst a
+stolen one can do is read the farm and add files and jobs to it. It cannot
+control a printer. The browser extension keys (`ophqx_...`) that Settings made
+until January 2027 keep working.
 
 Requires the farm's control-plane (`farm/control-plane` in `norjms/openprinthq`,
 formerly the `openprinthq-farm` repo), which serves `/api/pub/v1/ingest/*`,
-`/api/pub/v1/storage/*` and `/printhost`, and its Settings access-key section.
+`/api/pub/v1/storage/*` and `/printhost`.
 
 ## Install for development
 
